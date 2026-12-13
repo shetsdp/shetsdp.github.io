@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code 18 | Reactor Neutronics &amp; Scientific Computing</title>
+    <meta name="description" content="Code 18 provides Monte Carlo reactor neutronics with OpenMC, reactivity and shutdown margin analysis, coolant ingress simulations, CR-tracked depletion, gamma and neutron shielding, model V&V, and custom Python scientific automation.">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+                    },
+                    colors: {
+                        cherenkov: {
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                        },
+                        obsidian: {
+                            900: '#0b0f17',
+                            950: '#06090f',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        .bg-grid-pattern {
+            background-size: 40px 40px;
+            background-image:
+                linear-gradient(to right, rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
+        }
+    </style>
+</head>
+<body class="bg-obsidian-950 text-slate-200 font-sans antialiased selection:bg-cherenkov-500/30 selection:text-cherenkov-400">
+
+    <!-- Navigation -->
+    <header class="sticky top-0 z-50 border-b border-slate-800/80 bg-obsidian-950/90 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <a href="#" class="flex items-center gap-3 group">
+                <div class="w-9 h-9 rounded-md bg-cherenkov-500/10 border border-cherenkov-500/40 flex items-center justify-center font-mono font-bold text-cherenkov-400 text-sm group-hover:border-cherenkov-400 transition">
+                    C18
+                </div>
+                <div class="flex flex-col">
+                    <span class="text-white font-bold tracking-tight leading-none text-lg">Code 18</span>
+                    <span class="text-[10px] font-mono uppercase tracking-widest text-slate-400 mt-0.5">Neutronics &amp; Scientific Code</span>
+                </div>
+            </a>
+
+            <!-- Desktop Menu -->
+            <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
+                <a href="#capabilities" class="hover:text-cherenkov-400 transition">Capabilities</a>
+                <a href="#methodology" class="hover:text-cherenkov-400 transition">V&amp;V Workflow</a>
+                <a href="#automation" class="hover:text-cherenkov-400 transition">Python Automation</a>
+                <a href="#contact" class="px-4 py-2 rounded-md bg-cherenkov-500 hover:bg-cherenkov-400 text-slate-950 font-semibold transition">
+                    Start a Project
+                </a>
+            </nav>
+
+            <!-- Mobile Menu Toggle -->
+            <button id="mobile-menu-btn" type="button" aria-label="Toggle navigation"
+                class="md:hidden p-2 rounded-md text-slate-300 hover:text-white hover:bg-slate-800 transition">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+            </button>
+        </div>
+
+        <!-- Mobile Dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-slate-800 bg-obsidian-950 px-4 py-4 space-y-3 text-sm font-medium">
+            <a href="#capabilities" class="block text-slate-300 hover:text-cherenkov-400">Capabilities</a>
+            <a href="#methodology" class="block text-slate-300 hover:text-cherenkov-400">V&amp;V Workflow</a>
+            <a href="#automation" class="block text-slate-300 hover:text-cherenkov-400">Python Automation</a>
+            <a href="#contact" class="block text-center px-4 py-2 rounded-md bg-cherenkov-500 text-slate-950 font-semibold">Start a Project</a>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section class="relative overflow-hidden bg-grid-pattern border-b border-slate-800/80">
+            <div class="absolute inset-0 bg-gradient-to-b from-cherenkov-500/5 via-transparent to-obsidian-950 pointer-events-none"></div>
+
+            <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28">
+                <div class="grid lg:grid-cols-12 gap-12 items-center">
+                    <!-- Left Copy -->
+                    <div class="lg:col-span-7 space-y-7">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-cherenkov-500/30 bg-cherenkov-500/10 text-cherenkov-400 font-mono text-xs uppercase tracking-wider">
+                            <span class="w-2 h-2 rounded-full bg-cherenkov-400 animate-pulse"></span>
+                            Monte Carlo Neutronics &amp; Reactor Physics
+                        </div>
+
+                        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-[1.08]">
+                            High-fidelity neutronics.
+                            <span class="text-transparent bg-clip-text bg-gradient-to-r from-cherenkov-400 to-cyan-200">
+                                Engineered in Python.
+                            </span>
+                        </h1>
+
+                        <p class="text-lg text-slate-300 max-w-2xl leading-relaxed">
+                            Code 18 delivers continuous-energy Monte Carlo modeling with OpenMC, reactivity and shutdown margin analysis, coolant ingress simulations, control-rod-tracked depletion, radiation shielding, model V&amp;V, and custom scientific Python automation.
+                        </p>
+
+                        <div class="flex flex-wrap gap-4 pt-2">
+                            <a href="#contact" class="px-6 py-3.5 rounded-md bg-cherenkov-500 hover:bg-cherenkov-400 text-slate-950 font-semibold transition shadow-lg shadow-cherenkov-500/20">
+                                Request Technical Scoping
+                            </a>
+                            <a href="#capabilities" class="px-6 py-3.5 rounded-md border border-slate-700 hover:border-slate-500 bg-slate-900/60 text-white font-medium transition">
+                                Explore Capabilities
+                            </a>
+                        </div>
+
+                        <!-- Technical Anchors -->
+                        <div class="grid grid-cols-3 gap-6 pt-6 border-t border-slate-800/80 max-w-xl font-mono">
+                            <div>
+                                <div class="text-cherenkov-400 text-sm font-semibold">OpenMC</div>
+                                <div class="text-xs text-slate-400 mt-1">Continuous-Energy MC</div>
+                            </div>
+                            <div>
+                                <div class="text-cherenkov-400 text-sm font-semibold">k<sub>eff</sub> &amp; SDM</div>
+                                <div class="text-xs text-slate-400 mt-1">ARO / ARI Hot &amp; Cold</div>
+                            </div>
+                            <div>
+                                <div class="text-cherenkov-400 text-sm font-semibold">Full V&amp;V</div>
+                                <div class="text-xs text-slate-400 mt-1">Automated Python QA</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Code Preview -->
+                    <div class="lg:col-span-5">
+                        <div class="rounded-xl border border-slate-800 bg-obsidian-900 shadow-2xl overflow-hidden">
+                            <div class="flex items-center justify-between px-4 py-3 bg-slate-900/90 border-b border-slate-800 font-mono text-xs text-slate-400">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-slate-600"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-slate-600"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-slate-600"></span>
+                                    <span class="ml-2 text-slate-300">code18_depletion_cr_search.py</span>
+                                </div>
+                                <span class="text-cherenkov-400">OpenMC API</span>
+                            </div>
+                            <pre class="p-5 text-xs sm:text-sm font-mono leading-relaxed text-slate-300 overflow-x-auto"><code><span class="text-slate-500"># Automated Critical Rod Search + Depletion</span>
+<span class="text-sky-400">import</span> openmc
+<span class="text-sky-400">from</span> code18.neutronics <span class="text-sky-400">import</span> CriticalityController
+
+model = build_core(state=<span class="text-emerald-400">"HFP"</span>, rods=<span class="text-emerald-400">"TRACKED"</span>)
+solver = CriticalityController(
+    model=model,
+    target_keff=<span class="text-amber-300">1.00000</span>,
+    tol_pcm=<span class="text-amber-300">25</span>,
+)
+
+<span class="text-slate-500"># Run coupled burnup with accurate CR position</span>
+results = solver.run_depletion(
+    timesteps_days=[<span class="text-amber-300">15</span>, <span class="text-amber-300">30</span>, <span class="text-amber-300">60</span>, <span class="text-amber-300">90</span>],
+    verify_sdm=<span class="text-sky-400">True</span>,
+    check_coolant_ingress=<span class="text-sky-400">True</span>,
+)
+
+<span class="text-slate-500">&gt;&gt; Step 04 | CR Bank: 42.8 cm | k-eff = 1.00012 ± 0.00018</span>
+<span class="text-slate-500">&gt;&gt; Shutdown Margin (ARI Cold): -4,820 pcm [PASS]</span></code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Capabilities Grid -->
+        <section id="capabilities" class="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-3xl mb-14">
+                <p class="font-mono text-xs uppercase tracking-widest text-cherenkov-400 mb-3">Core Engineering Services</p>
+                <h2 class="text-3xl sm:text-4xl font-bold text-white tracking-tight">
+                    Full-spectrum reactor neutronics and scientific software engineering.
+                </h2>
+                <p class="mt-4 text-slate-400 text-lg">
+                    From baseline k<sub>eff</sub> criticality states to coupled depletion with accurate control rod tracking and deep-penetration shielding, every calculation is reproducible and auditable.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Service 01 -->
+                <div class="group rounded-xl border border-slate-800 bg-obsidian-900/70 hover:border-cherenkov-500/50 hover:bg-slate-900/90 p-6 transition flex flex-col justify-between">
+                    <div>
+                        <div class="font-mono text-[11px] tracking-wider text-cherenkov-400 mb-3">01 // MONTE CARLO</div>
+                        <h3 class="text-lg font-bold text-white mb-2.5 group-hover:text-cherenkov-400 transition">Reactor Neutronic Analysis</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed mb-5">
+                            High-fidelity particle transport modeling using OpenMC and Monte Carlo tools for SMR, microreactor, advanced, and research reactor cores.
+                        </p>
+                    </div>
+                    <ul class="space-y-2 pt-4 border-t border-slate-800/80 text-xs text-slate-300 font-mono">
+                        <li class="flex items-start gap-2"><span class="text-cherenkov-400">&rsaquo;</span><span>OpenMC full-core &amp; assembly models</span></li>
+                        <li class="flex items-start gap-2"><span class="text-cherenkov-400">&rsaquo;</span><span>Custom nuclear data workflows</span></li>
+                        <li class="flex items-start gap-2"><span class="text-cherenkov-400">&rsaquo;</span><span>Flux, power &amp; reaction rate tallies</span></li>
+                    </ul>
+                </div>
+
+                <!-- Service 02 -->
+                <div class="group rounded-xl border border-slate-800 bg-obsidian-900/70 hover:border-cherenkov-500/50 hover:bg-slate-900/90 p-6 transition flex flex-col justify-between">
+                    <div>
+                        <div class="font-mono text-[11px] tracking-wider text-cherenkov-400 mb-3">02 // CORE PHYSICS</div>
+                        <h3 class="text-lg font-bold text-white mb-2.5 group-hover:text-cherenkov-400 transition">Reactivity &amp; Criticality States</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed mb-5">
+                            Complete reactivity characterization across operating regimes, rod configurations, and thermal conditions.
+                        </p>
+                    </div>
+                    <ul class="space-y-2 pt-4 border-t border-slate-800/80 text-xs text-slate-300 font-mono">
+                        <li class="flex items-start gap-2"><span class="text-cherenkov-400">&rsaquo;</span><span>k<sub>eff</sub> &amp; reactivity coefficients</span></li>
+                        <li class="flex items-start gap-2"><span class="text-cherenkov-400">&rsaquo;</span><span>ARO / ARI Hot &amp; Cold analysis</span></li>
+                        <li class="flex items-start gap-2"><span class="text-cherenkov-400">&rsaquo;</span><span>Shutdown Margin (SDM) &amp; rod worth</span></li>
+                    </ul>
+                </div>
+
+                <!-- Service 03 -->
+                <div class="group rounded-xl border border-slate-800 bg-obsidian-900/70 hover:border-cherenkov-500/50 hover:bg-slate-900/90 p-6 transition flex flex-col justify-between">
+                    <div>
+                        <div class="font-mono text-[11px] tracking-wider text-cherenkov-400 mb-3">03 // SAFETY &amp; TRANSIENTS</div>
+                        <h3 class="text-lg font-bold text-white mb-2.5 group-hover:text-cherenkov-400 transition">Coolant Ingress Simulations</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed mb-5">
+                            Evaluation of reactivity insertions and spectral shifts under accidental water, steam, or coolant ingress conditions.
+                        </p>
+                    </div>
+                    <ul class="space-y-2 pt-4 border-t border-slate-800/80 text-xs text-slate-300 font-mono">
+                        <li class="flex items-start gap-2"><span class="text-cherenkov-400">&rsaquo;</span><span>Parametric density &amp; void sweeps</span></li>
+                        <li class="flex items-start gap-2"><span class="text-cherenkov-400">&rsaquo;</span><span>Subcriticality &amp; excess reactivity</span></li>
+                        <li class="flex items-start gap-2"><span class="text-cherenkov-400">&rsaquo;</span><span>Conservative bounding scenarios</span></li>
+                    </ul>
+                </div>
+
+                <!-- Service 04 -->
+                <div class="group rounded-xl border border-slate-800 bg-obsidian-900/70 hover:border-cherenkov-500/50 hover:bg-slate-900/90 p-6 transition flex flex-col justify-between">
+                    <div>
+                        <div class="font-mono text-[11px] tracking-wider text-cherenkov-400 mb-3">04 // FUEL CYCLE</div>
+                        <h3 class="text-lg font-bold text-white mb-2.5 group-hover:text-cherenkov-400 transition">Depletion with CR Positioning</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed mb-5">
+                            Coupled burnup and isotopic evolution tracking with accurate, step-by-step control rod positioning across core life.
+                        </p>
+                    </div>
+                    <ul class="space-y-2 pt-4 border-t border-slate-800/80 text-xs text-slate-300 font-mono">
+                        <li class="flex items-start gap-2"><span class="text-cherenkov-400">&rsaquo;</span><span>Critical rod search per burnup step</span></li>
+                        <li class="flex items-start gap-2"><span class="text-cherenkov-400">&rsaquo;</span><span>Nuclide inventory &amp; decay heat</span></li>
+                        <li class="flex items-start gap-2"><span class="text-cherenkov-400">&rsaquo;</span><span>Cycle length &amp; peaking factors</span></li>
+                    </ul>
+                </div>
+
+                <!-- Service 05 -->
+                <div class="group rounded-xl border border-slate-800 bg-obsidian-900/70 hover:border-cherenkov-500/50 hover:bg-slate-900/90 p-6 transition flex flex-col justify-between">
+                    <div>
+                        <div class="font-mono text-[11px] tracking-wider text-cherenkov-400 mb-3">05 // RADIATION TRANSPORT</div>
+                        <h3 class="text-lg font-bold text-white mb-2.5 group-hover:text-cherenkov-400 transition">Gamma &amp; Neutron Shielding</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed mb-5">
+                            Deep-penetration radiation transport and shield optimization for reactor vessels, storage casks, and nuclear facilities.
+                        </p>
+                    </div>
+                    <ul class="space-y-2 pt-4 border-t border-slate-800/80 text-xs text-slate-300 font-mono">
+                        <li class="flex items-start gap-2"><span class="text-cherenkov-400">&rsaquo;</span><span>Coupled neutron-photon transport</span></li>
+                        <li class="flex items-start gap-2"><span class="text-cherenkov-400">&rsaquo;</span><span>Variance reduction &amp; weight windows</span></li>
+                        <li class="flex items-start gap-2"><span class="text-cherenkov-400">&rsaquo;</span><span>Dose rate mapping &amp; activation</span></li>
+                    </ul>
+                </div>
+
+                <!-- Service 06 -->
+                <div class="group rounded-xl border border-slate-800 bg-obsidian-900/70 hover:border-cherenkov-500/50 hover:bg-slate-900/90 p-6 transition flex flex-col justify-between">
+                    <div>
+                        <div class="font-mono text-[11px] tracking-wider text-cherenkov-400 mb-3">06 // QUALITY ASSURANCE</div>
+                        <h3 class="text-lg font-bold text-white mb-2.5 group-hover:text-cherenkov-400 transition">Model Validation &amp; Verification</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed mb-5">
+                            Independent V&amp;V of reactor physics models against experimental benchmarks, reference libraries, and cross-code checks.
+                        </p>
+                    </div>
+                    <ul class="space-y-2 pt-4 border-t border-slate-800/80 text-xs text-slate-300 font-mono">
+                        <li class="flex items-start gap-2"><span class="text-cherenkov-400">&rsaquo;</span><span>Benchmark reproduction &amp; bias</span></li>
+                        <li class="flex items-start gap-2"><span class="text-cherenkov-400">&rsaquo;</span><span>Code-to-code cross-verification</span></li>
+                        <li class="flex items-start gap-2"><span class="text-cherenkov-400">&rsaquo;</span><span>Uncertainty &amp; audit documentation</span></li>
+                    </ul>
+                </div>
+
+                <!-- Service 07 -->
+                <div class="group rounded-xl border border-slate-800 bg-obsidian-900/70 hover:border-cherenkov-500/50 hover:bg-slate-900/90 p-6 transition flex flex-col justify-between">
+                    <div>
+                        <div class="font-mono text-[11px] tracking-wider text-cherenkov-400 mb-3">07 // SOFTWARE ENGINEERING</div>
+                        <h3 class="text-lg font-bold text-white mb-2.5 group-hover:text-cherenkov-400 transition">Scientific Python &amp; Automation</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed mb-5">
+                            Custom Python tooling to automate input generation, HPC cluster orchestration, and reproducible tally post-processing.
+                        </p>
+                    </div>
+                    <ul class="space-y-2 pt-4 border-t border-slate-800/80 text-xs text-slate-300 font-mono">
+                        <li class="flex items-start gap-2"><span class="text-cherenkov-400">&rsaquo;</span><span>Parametric OpenMC generators</span></li>
+                        <li class="flex items-start gap-2"><span class="text-cherenkov-400">&rsaquo;</span><span>HDF5 &amp; statepoint pipelines</span></li>
+                        <li class="flex items-start gap-2"><span class="text-cherenkov-400">&rsaquo;</span><span>Automated reporting &amp; CI checks</span></li>
+                    </ul>
+                </div>
+
+                <!-- Service 08 -->
+                <div class="group rounded-xl border border-slate-800 bg-obsidian-900/70 hover:border-cherenkov-500/50 hover:bg-slate-900/90 p-6 transition flex flex-col justify-between">
+                    <div>
+                        <div class="font-mono text-[11px] tracking-wider text-cherenkov-400 mb-3">08 // BESPOKE STUDIES</div>
+                        <h3 class="text-lg font-bold text-white mb-2.5 group-hover:text-cherenkov-400 transition">Custom Neutronics Analysis</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed mb-5">
+                            End-to-end engineering support for specialized neutronic problems—from conceptual core trade studies to dedicated technical review.
+                        </p>
+                    </div>
+                    <ul class="space-y-2 pt-4 border-t border-slate-800/80 text-xs text-slate-300 font-mono">
+                        <li class="flex items-start gap-2"><span class="text-cherenkov-400">&rsaquo;</span><span>Novel fuels &amp; complex geometries</span></li>
+                        <li class="flex items-start gap-2"><span class="text-cherenkov-400">&rsaquo;</span><span>Perturbation &amp; sensitivity studies</span></li>
+                        <li class="flex items-start gap-2"><span class="text-cherenkov-400">&rsaquo;</span><span>Independent peer calculation review</span></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Methodology & V&V Section -->
+        <section id="methodology" class="py-24 border-y border-slate-800/80 bg-obsidian-900/50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid lg:grid-cols-12 gap-12 items-start">
+                    <div class="lg:col-span-5">
+                        <p class="font-mono text-xs uppercase tracking-widest text-cherenkov-400 mb-3">Validation &amp; Verification</p>
+                        <h2 class="text-3xl font-bold text-white tracking-tight">
+                            Audit-ready physics, not black-box outputs.
+                        </h2>
+                        <p class="mt-4 text-slate-400 leading-relaxed">
+                            Nuclear design decisions demand traceable inputs, converged statistics, and verified geometry. Code 18 treats reactor models with version control, automated testing, and structured validation discipline.
+                        </p>
+                    </div>
+
+                    <div class="lg:col-span-7 grid sm:grid-cols-2 gap-6">
+                        <div class="p-6 rounded-xl border border-slate-800 bg-obsidian-950">
+                            <span class="font-mono text-xs text-cherenkov-400">STEP 01</span>
+                            <h3 class="text-white font-semibold mt-2 mb-2">Geometry &amp; Material Checks</h3>
+                            <p class="text-sm text-slate-400">
+                                Automated overlap inspection, volume verification, temperature-matched cross-section checks, and programmatic CSG/CAD model builds.
+                            </p>
+                        </div>
+                        <div class="p-6 rounded-xl border border-slate-800 bg-obsidian-950">
+                            <span class="font-mono text-xs text-cherenkov-400">STEP 02</span>
+                            <h3 class="text-white font-semibold mt-2 mb-2">Source &amp; Tally Convergence</h3>
+                            <p class="text-sm text-slate-400">
+                                Shannon entropy tracking, inactive batch tuning, and weight-window optimization for low-variance results across core and shielding models.
+                            </p>
+                        </div>
+                        <div class="p-6 rounded-xl border border-slate-800 bg-obsidian-950">
+                            <span class="font-mono text-xs text-cherenkov-400">STEP 03</span>
+                            <h3 class="text-white font-semibold mt-2 mb-2">Benchmark Validation</h3>
+                            <p class="text-sm text-slate-400">
+                                Comparison against critical experiments and reference solutions to quantify modeling bias and statistical uncertainty margins.
+                            </p>
+                        </div>
+                        <div class="p-6 rounded-xl border border-slate-800 bg-obsidian-950">
+                            <span class="font-mono text-xs text-cherenkov-400">STEP 04</span>
+                            <h3 class="text-white font-semibold mt-2 mb-2">Reproducible Handover</h3>
+                            <p class="text-sm text-slate-400">
+                                Complete Python repositories, input generators, structured datasets, and engineering reports prepared for internal or regulatory review.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Python Scientific Automation Spotlight -->
+        <section id="automation" class="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="rounded-2xl border border-cherenkov-500/20 bg-gradient-to-br from-slate-900 to-obsidian-950 p-8 sm:p-12">
+                <div class="grid lg:grid-cols-12 gap-10 items-center">
+                    <div class="lg:col-span-7 space-y-5">
+                        <p class="font-mono text-xs uppercase tracking-widest text-cherenkov-400">Custom Scientific Code &amp; Automation</p>
+                        <h2 class="text-3xl font-bold text-white tracking-tight">
+                            Turn manual parametric sweeps into one reproducible Python pipeline.
+                        </h2>
+                        <p class="text-slate-300 leading-relaxed">
+                            Beyond running analyses, Code 18 develops tailored scientific Python software for your team—automating ARO/ARI reactivity matrices, critical rod search loops during depletion, coolant ingress envelopes, shielding dose maps, and automated figure generation.
+                        </p>
+                        <div class="flex flex-wrap gap-2 pt-2 font-mono text-xs">
+                            <span class="px-3 py-1.5 rounded bg-slate-800/80 border border-slate-700 text-slate-200">OpenMC Python API</span>
+                            <span class="px-3 py-1.5 rounded bg-slate-800/80 border border-slate-700 text-slate-200">NumPy / SciPy / HDF5</span>
+                            <span class="px-3 py-1.5 rounded bg-slate-800/80 border border-slate-700 text-slate-200">HPC / Slurm Automation</span>
+                            <span class="px-3 py-1.5 rounded bg-slate-800/80 border border-slate-700 text-slate-200">Automated V&amp;V Suites</span>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-5 grid grid-cols-2 gap-4 font-mono text-sm">
+                        <div class="p-4 rounded-lg bg-obsidian-950/90 border border-slate-800">
+                            <div class="text-cherenkov-400 font-bold text-lg">ARO / ARI</div>
+                            <div class="text-xs text-slate-400 mt-1">Hot &amp; Cold state matrices automated end-to-end</div>
+                        </div>
+                        <div class="p-4 rounded-lg bg-obsidian-950/90 border border-slate-800">
+                            <div class="text-cherenkov-400 font-bold text-lg">CR Burnup</div>
+                            <div class="text-xs text-slate-400 mt-1">Accurate control rod tracking across depletion</div>
+                        </div>
+                        <div class="p-4 rounded-lg bg-obsidian-950/90 border border-slate-800">
+                            <div class="text-cherenkov-400 font-bold text-lg">n + &gamma;</div>
+                            <div class="text-xs text-slate-400 mt-1">Coupled shielding &amp; dose-rate post-processing</div>
+                        </div>
+                        <div class="p-4 rounded-lg bg-obsidian-950/90 border border-slate-800">
+                            <div class="text-cherenkov-400 font-bold text-lg">Ingress</div>
+                            <div class="text-xs text-slate-400 mt-1">Parametric void &amp; coolant ingress envelopes</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Form -->
+        <section id="contact" class="py-24 border-t border-slate-800/80 bg-obsidian-900/40">
+            <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-10">
+                    <p class="font-mono text-xs uppercase tracking-widest text-cherenkov-400 mb-3">Engage Code 18</p>
+                    <h2 class="text-3xl sm:text-4xl font-bold text-white tracking-tight">Scope your neutronics project</h2>
+                    <p class="mt-3 text-slate-400">
+                        Share your reactor concept, analysis requirements, or Python automation goals. NDA execution available prior to model transfer.
+                    </p>
+                </div>
+
+                <!-- Status Banner -->
+                <div id="form-status" class="hidden mb-6 p-4 rounded-lg border border-emerald-800 bg-emerald-950/60 text-emerald-200 text-sm font-medium">
+                    Inquiry drafted. Connect your form endpoint or email handler to process submissions live.
+                </div>
+
+                <form action="https://splitforms.com/api/submit" method="POST"
+                class="space-y-6 rounded-2xl border border-slate-800 bg-obsidian-950 p-6 sm:p-8 shadow-xl">
+              <input type="hidden" name="access_key" value="92b8260837814fbcb5509561d628decb">
+              <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off">
+          
+              <div class="grid sm:grid-cols-2 gap-6">
+                  <div>
+                      <label for="sf-name" class="block text-xs font-mono uppercase tracking-wider text-slate-400 mb-2">
+                          Name *
+                      </label>
+                      <input type="text" id="sf-name" name="name" required
+                             placeholder="Dr. Jane Smith"
+                             class="w-full rounded-md border border-slate-700 bg-slate-900 px-4 py-2.5 text-white placeholder-slate-500 focus:border-cherenkov-400 focus:outline-none">
+                  </div>
+          
+                  <div>
+                      <label for="sf-email" class="block text-xs font-mono uppercase tracking-wider text-slate-400 mb-2">
+                          Email *
+                      </label>
+                      <input type="email" id="sf-email" name="email" required
+                             placeholder="name@organization.com"
+                             class="w-full rounded-md border border-slate-700 bg-slate-900 px-4 py-2.5 text-white placeholder-slate-500 focus:border-cherenkov-400 focus:outline-none">
+                  </div>
+              </div>
+          
+              <div>
+                  <label for="sf-message" class="block text-xs font-mono uppercase tracking-wider text-slate-400 mb-2">
+                      Message *
+                  </label>
+                  <textarea id="sf-message" name="message" rows="5" required
+                            placeholder="Briefly describe your reactor type, codes in use (e.g., OpenMC), target deliverables, and timeline..."
+                            class="w-full rounded-md border border-slate-700 bg-slate-900 px-4 py-3 text-white placeholder-slate-500 focus:border-cherenkov-400 focus:outline-none"></textarea>
+              </div>
+          
+              <button type="submit"
+                      class="w-full py-3.5 px-6 rounded-md bg-cherenkov-500 hover:bg-cherenkov-400 text-slate-950 font-semibold transition shadow-lg shadow-cherenkov-500/20">
+                  Send
+              </button>
+          
+              <!-- Direct Contact Options (WhatsApp & Email) -->
+              <div class="grid sm:grid-cols-2 gap-3 pt-1">
+                  <a href="https://wa.me/918971237086?text=Hello%20Code%2018%2C%20I%20would%20like%20to%20discuss%20a%20neutronics%20project."
+                     target="_blank"
+                     rel="noopener noreferrer"
+                     class="w-full py-3.5 px-5 rounded-md bg-[#25D366] hover:bg-[#20bd5a] text-slate-950 font-semibold transition flex items-center justify-center gap-2.5 shadow-lg shadow-emerald-500/20">
+                      <svg class="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M20.52 3.48A11.86 11.86 0 0 0 12.05 0C5.49 0 .16 5.33.16 11.89c0 2.1.55 4.14 1.59 5.95L0 24l6.33-1.66a11.86 11.86 0 0 0 5.72 1.46h.01c6.56 0 11.89-5.33 11.89-11.89 0-3.18-1.24-6.16-3.43-8.43zM12.06 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.85 9.85 0 0 1-1.51-5.27c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.9 7c0 5.45-4.44 9.9-9.88 9.9zm5.42-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.64-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/>
+                      </svg>
+                      <span>WhatsApp Us</span>
+                  </a>
+          
+                  <a href="mailto:iamsachinshet@gmail.com?subject=Code%2018%20Neutronics%20Project%20Inquiry&body=Hello%20Code%2018%2C%0A%0AI%20would%20like%20to%20discuss%20a%20neutronics%20project."
+                     class="w-full py-3.5 px-5 rounded-md border border-slate-700 hover:border-cherenkov-400 bg-slate-900 hover:bg-slate-800 text-white font-semibold transition flex items-center justify-center gap-2.5">
+                      <svg class="w-5 h-5 shrink-0 text-cherenkov-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                      </svg>
+                      <span>Email Us</span>
+                  </a>
+              </div>
+          </form>
+          <script src="https://splitforms.com/embed.js" async></script>
+                
+                
+                <br> <br>
+                <!--div class="grid sm:grid-cols-2 gap-3 pt-1">
+                   
+                    <a href="https://wa.me/918971237086?text=Hello%20Code%2018%2C%20I%20would%20like%20to%20discuss%20a%20neutronics%20project."
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="w-full py-3.5 px-5 rounded-md bg-[#25D366] hover:bg-[#20bd5a] text-slate-950 font-semibold transition flex items-center justify-center gap-2.5 shadow-lg shadow-emerald-500/20">
+                        <svg class="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M20.52 3.48A11.86 11.86 0 0 0 12.05 0C5.49 0 .16 5.33.16 11.89c0 2.1.55 4.14 1.59 5.95L0 24l6.33-1.66a11.86 11.86 0 0 0 5.72 1.46h.01c6.56 0 11.89-5.33 11.89-11.89 0-3.18-1.24-6.16-3.43-8.43zM12.06 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.85 9.85 0 0 1-1.51-5.27c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.9 7c0 5.45-4.44 9.9-9.88 9.9zm5.42-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.64-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/>
+                        </svg>
+                        <span>WhatsApp Us</span>
+                    </a>
+                
+                   
+                    <a href="mailto:iamsachinshet@gmail.com?subject=Code%2018%20Neutronics%20Project%20Inquiry&body=Hello%20Code%2018%2C%0A%0AI%20would%20like%20to%20discuss%20a%20neutronics%20project."
+                       class="w-full py-3.5 px-5 rounded-md border border-slate-700 hover:border-cherenkov-400 bg-slate-900 hover:bg-slate-800 text-white font-semibold transition flex items-center justify-center gap-2.5">
+                        <svg class="w-5 h-5 shrink-0 text-cherenkov-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                        </svg>
+                        <span>Email Us</span>
+                    </a>
+                </div-->
+            </div>
+
+
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/80 bg-obsidian-950 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6 text-sm text-slate-400">
+            <div class="flex items-center gap-3">
+                <span class="font-mono text-cherenkov-400 font-semibold">CODE 18</span>
+                <span class="text-slate-600">|</span>
+                <span>Reactor Neutronics, Shielding &amp; Scientific Automation</span>
+            </div>
+            <p class="font-mono text-xs text-slate-500">
+                &copy; <span id="year"></span> Code 18. All rights reserved.
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // Dynamic copyright year
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        // Mobile navigation toggle
+        const menuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        menuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // Close mobile menu when a link is clicked
+        mobileMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        });
+
+        // Client-side form handler fallback (remove or bypass once you set a real form action URL)
+        const form = document.getElementById('contact-form');
+        const statusBanner = document.getElementById('form-status');
+        form.addEventListener('submit', (e) => {
+            if (!form.getAttribute('action')) {
+                e.preventDefault();
+                statusBanner.classList.remove('hidden');
+                form.reset();
+            }
+        });
+    </script>
+
+<div class="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3">
+    <!-- Floating Email Button -->
+    <a href="mailto:iamsachinshet@gmail.com?subject=Code%2018%20Neutronics%20Project%20Inquiry&body=Hello%20Code%2018%2C%0A%0AI%20would%20like%20to%20discuss%20a%20neutronics%20project."
+       aria-label="Email Code 18 at iamsachinshet@gmail.com"
+       class="flex items-center gap-2.5 px-4 py-3 rounded-full border border-slate-700 hover:border-cherenkov-400 bg-obsidian-900/95 hover:bg-slate-800 text-white font-semibold text-sm shadow-xl shadow-black/40 transition transform hover:scale-105">
+        <svg class="w-5 h-5 text-cherenkov-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+        </svg>
+        <span class="hidden sm:inline">Email Us</span>
+    </a>
+
+    <!-- Floating WhatsApp Button -->
+    <a href="https://wa.me/918971237086?text=Hello%20Code%2018%2C%20I%20would%20like%20to%20discuss%20a%20neutronics%20project."
+       target="_blank"
+       rel="noopener noreferrer"
+       aria-label="Contact Code 18 via WhatsApp"
+       class="flex items-center gap-2.5 px-4 py-3 rounded-full bg-[#25D366] hover:bg-[#20bd5a] text-slate-950 font-semibold text-sm shadow-xl shadow-black/40 transition transform hover:scale-105">
+        <svg class="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20.52 3.48A11.86 11.86 0 0 0 12.05 0C5.49 0 .16 5.33.16 11.89c0 2.1.55 4.14 1.59 5.95L0 24l6.33-1.66a11.86 11.86 0 0 0 5.72 1.46h.01c6.56 0 11.89-5.33 11.89-11.89 0-3.18-1.24-6.16-3.43-8.43zM12.06 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.85 9.85 0 0 1-1.51-5.27c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.9 7c0 5.45-4.44 9.9-9.88 9.9zm5.42-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.64-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/>
+        </svg>
+        <span class="hidden sm:inline">WhatsApp Us</span>
+    </a>
+</div>
+</body>
+</html>
